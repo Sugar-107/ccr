@@ -51,7 +51,7 @@ Commands:
   restart       Restart server
   status        Show server status
   statusline    Integrated statusline
-  code          Execute claude command
+  code          Execute claude command (supports --model provider,model)
   model         Interactive model selection and configuration
   preset        Manage presets (export, install, list, delete)
   install       Install preset from GitHub marketplace
@@ -66,6 +66,8 @@ Presets:
 Examples:
   ccr start
   ccr code "Write a Hello World"
+  ccr code --model openai,gpt-4          # Specify model for this session
+  ccr code --model openai,gpt-4 --resume # Resume with specific model
   ccr my-preset "Write a Hello World"    # Use preset configuration
   ccr model
   ccr preset export my-config            # Export current config as preset
@@ -277,6 +279,15 @@ async function main() {
       await activateCommand();
       break;
     case "code":
+      // Parse --model argument for model override
+      const codeArgs = process.argv.slice(3);
+      let modelOverride: string | undefined;
+      const modelIndex = codeArgs.indexOf('--model');
+      if (modelIndex !== -1 && codeArgs[modelIndex + 1]) {
+        modelOverride = codeArgs[modelIndex + 1];
+        codeArgs.splice(modelIndex, 2);
+      }
+
       if (!isRunning) {
         console.log("Service not running, starting service...");
         const cliPath = join(__dirname, "cli.js");
@@ -293,8 +304,7 @@ async function main() {
         startProcess.unref();
 
         if (await waitForService()) {
-          const codeArgs = process.argv.slice(3);
-          executeCodeCommand(codeArgs);
+          executeCodeCommand(codeArgs, undefined, undefined, undefined, modelOverride);
         } else {
           console.error(
             "Service startup timeout, please manually run `ccr start` to start the service"
@@ -302,8 +312,7 @@ async function main() {
           process.exit(1);
         }
       } else {
-        const codeArgs = process.argv.slice(3);
-        executeCodeCommand(codeArgs);
+        executeCodeCommand(codeArgs, undefined, undefined, undefined, modelOverride);
       }
       break;
     case "ui":

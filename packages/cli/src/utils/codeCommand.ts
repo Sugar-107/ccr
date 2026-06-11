@@ -26,7 +26,8 @@ export async function executeCodeCommand(
   args: string[] = [],
   presetConfig?: PresetConfig | null,
   envOverrides?: Record<string, string>,
-  presetName?: string  // Preset name for statusline command
+  presetName?: string,  // Preset name for statusline command
+  modelOverride?: string  // Override model for this session (format: provider,model)
 ) {
   // Set environment variables using shared function
   const config = await readConfigFile();
@@ -35,6 +36,12 @@ export async function executeCodeCommand(
   // Apply environment variable overrides (from preset's provider configuration)
   if (envOverrides) {
     Object.assign(env, envOverrides);
+  }
+
+  // If model override is specified, route to /m/MODEL_SPEC namespace (takes priority over envOverrides)
+  if (modelOverride) {
+    const port = config.PORT || 3456;
+    env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${port}/m/${modelOverride}`;
   }
 
   // Build settingsFlag

@@ -186,6 +186,34 @@ async function getServer(options: RunOptions = {}) {
       presets.map(async preset => await serverInstance.registerNamespace(`/preset/${preset.name}`, preset.config))
   )
 
+  // Register model override namespaces for all provider+model combinations
+  const allProviders = config.Providers || config.providers || [];
+  const registeredModels = new Set<string>();
+  const modelOverrideRegistrations: Promise<any>[] = [];
+  for (const provider of allProviders) {
+    if (provider.models && Array.isArray(provider.models)) {
+      for (const model of provider.models) {
+        const modelSpec = `${provider.name},${model}`;
+        if (registeredModels.has(modelSpec)) continue;
+        registeredModels.add(modelSpec);
+        modelOverrideRegistrations.push(
+          serverInstance.registerNamespace(`/m/${modelSpec}`, {
+            Providers: allProviders,
+            Router: {
+              default: modelSpec,
+              background: modelSpec,
+              think: modelSpec,
+              longContext: modelSpec,
+              webSearch: modelSpec,
+              image: modelSpec,
+            },
+          })
+        );
+      }
+    }
+  }
+  await Promise.allSettled(modelOverrideRegistrations);
+
   // Register and configure plugins from config
   await registerPluginsFromConfig(serverInstance, config);
 

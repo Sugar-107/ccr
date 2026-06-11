@@ -1,10 +1,13 @@
 {
-  "name": "@CCR/cli",
+  "name": "@sugar-107/ccr",
   "version": "2.0.0",
-  "description": "CLI for Claude Code Router",
+  "description": "CLI for Claude Code Router - route Claude Code to any LLM provider",
   "bin": {
     "ccr": "dist/cli.js"
   },
+  "files": [
+    "dist/**"
+  ],
   "scripts": {
     "build": "node ../../scripts/build-cli.js",
     "dev": "ts-node src/cli.ts"
@@ -13,10 +16,21 @@
     "claude",
     "code",
     "router",
-    "cli"
+    "cli",
+    "llm"
   ],
-  "author": "musistudio",
+  "author": "licloud",
   "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sugar-107/ccr.git"
+  },
   "devDependencies": {
     "@CCR/server": "workspace:*",
     "@CCR/shared": "workspace:*",
